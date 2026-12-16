@@ -5,11 +5,16 @@ from flask import Flask, request, jsonify
 app = Flask(__name__)
 logging.basicConfig(level=logging.INFO)
 
+# Requested reward target; this is NOT credited until AdsGram callbacks are verified.
+REWARD_PER_VERIFIED_AD_INR = int(os.environ.get("REWARD_PER_VERIFIED_AD_INR", "10"))
+
 @app.get("/")
 def home():
     return jsonify({
         "service": "adsgram-reward-api",
         "status": "running",
+        "requested_reward_inr_per_verified_ad": REWARD_PER_VERIFIED_AD_INR,
+        "reward_crediting_enabled": False,
         "note": "Reward callbacks are not credited until provider verification is configured."
     })
 
@@ -35,6 +40,7 @@ def reward_callback():
     return jsonify({
         "ok": True,
         "status": "received_pending_verification",
+        "requested_reward_inr": REWARD_PER_VERIFIED_AD_INR,
         "credited": False
     }), 202
 
